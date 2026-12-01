@@ -1,6 +1,6 @@
-# Riviera Prep Rebounding Report
+# Riviera Prep Bulldogs Basketball Report
 
-Client view of Riviera Prep's 2025-26 varsity boys basketball rebounding: record, headline numbers, charts and splits.
+Client view of Riviera Prep varsity boys basketball: the 2026-27 season so far at the top (record, results, paint touches), and the 2025-26 season below (rebounding, passing and shooting, playoff run).
 
 **View the report:** https://eng5000.github.io/HSBBData2/
 
@@ -8,4 +8,4 @@ Client view of Riviera Prep's 2025-26 varsity boys basketball rebounding: record
 
 - **Logo:** the `CLIENT LOGO` line near the top of `<body>`. Paste a new `data:image/...` URL into `src=""`, or set `src=""` to hide it.
 - **Colors:** the `CLIENT COLORS` block at the top of `<style>`.
-- **Paint touches:** the `PAINT` list in the script holds **sample** numbers for practice, not tracked data.
+- **2026-27 results and paint touches:** the `GAMES26` and `PAINT26` lists in the script. Add a game or a tracked quarter there.
