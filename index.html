@@ -68,6 +68,8 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--fo
 .rp-note-lead b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .rp-sw-att { background: var(--grid); outline: 1px solid var(--axis); outline-offset: -1px; }
 .rp-multi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+#n30-multi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 720px) { #n30-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .rp-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rp-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 6px; min-width: 0; }
 .rp-panel-title { font-size: 13px; font-weight: 600; margin: 0; }
@@ -123,6 +125,14 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--fo
       </table>
     </div>
     <p class="rp-note">After an 0–2 start, Riviera Prep won three in a row, the latest by 30 points over Schoolhouse Prep. Against Gillion Academy National it trailed 22–35 at halftime and outscored them 52–32 in the second half.</p>
+  </section>
+
+  <section class="rp-sec" id="nov30">
+    <h2>Nov 30 by the numbers: an 85–55 win</h2>
+    <p class="rp-note rp-note-lead">Riviera Prep shot <b id="n30-fg">—</b> from the field and <b id="n30-3p">—</b> from three, with <b id="n30-ast">—</b> assists. Schoolhouse Prep won the boards, <b id="n30-reb">—</b>.</p>
+    <div class="rp-keys"><span class="rp-key"><i class="rp-sw rp-sw-1"></i>Riviera Prep</span><span class="rp-key"><i class="rp-sw rp-sw-2"></i>Schoolhouse Prep</span></div>
+    <div class="rp-multi" id="n30-multi"></div>
+    <p class="rp-note">From the game's recap stat graphic. Shooting is shown as percentages.</p>
   </section>
 
   <section class="rp-sec" id="paint-2026-27">
@@ -225,6 +235,11 @@ const GAMES26 = [
   { date: '2026-11-28', opp: 'Gillion Academy National (Springfield, VA)', res: 'W', pf: 74, pa: 67 },
   { date: '2026-11-30', opp: 'Schoolhouse Prep', res: 'W', pf: 85, pa: 55 },
 ];
+// Nov 30 team stats (game recap graphic)
+const NOV30 = [
+  { name: 'Assists', rp: 24, opp: 4 }, { name: 'FG%', rp: 0.70, opp: 0.35, pct: true }, { name: '3P%', rp: 0.67, opp: 0.05, pct: true },
+  { name: 'Rebounds', rp: 23, opp: 28 }, { name: 'Steals', rp: 11, opp: 6 }, { name: 'FT%', rp: 0.61, opp: 0.74, pct: true },
+];
 // 2026-27 paint touches counted live, Nov 30 vs Schoolhouse Prep
 const PAINT26 = [{ q: '1st', t: 9, s: 4 }, { q: '2nd', t: 10, s: 2 }, { q: '3rd', t: 9, s: 6 }, { q: '4th', t: 2, s: 2 }];
 
@@ -290,6 +305,8 @@ const fmtDate = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { m
 setText('cur-rec', `${w26}–${l26}`); setText('cur-n', GAMES26.length); setText('cur-streak', streak26);
 setText('cur-rec2', `${w26}–${l26}`); setText('cur-n2', GAMES26.length); setText('cur-streak2', `W${streak26}`);
 setText('cur-pf', fmt1(scored26.reduce((a, g) => a + g.pf, 0) / scored26.length)); setText('cur-pa', fmt1(scored26.reduce((a, g) => a + g.pa, 0) / scored26.length)); setText('cur-scored', scored26.length);
+const n30 = (k) => NOV30.find((m) => m.name === k);
+setText('n30-fg', `${Math.round(n30('FG%').rp * 100)}%`); setText('n30-3p', `${Math.round(n30('3P%').rp * 100)}%`); setText('n30-ast', n30('Assists').rp); setText('n30-reb', `${n30('Rebounds').opp}–${n30('Rebounds').rp}`);
 setText('pt-total', ptT); setText('pt-scored', ptS); setText('pt-rate', `${Math.round((100 * ptS) / ptT)}%`);
 setText('pt-total2', ptT); setText('pt-scored2', ptS); setText('pt-q3', `${PAINT26[2].s} of ${PAINT26[2].t}`);
 const rb = document.getElementById('results-body');
@@ -537,6 +554,30 @@ function drawPlayoffMargins() {
   });
 }
 
+function drawNov30() {
+  const host = document.getElementById('n30-multi'); host.replaceChildren();
+  NOV30.forEach((mt) => {
+    const f = (v) => (mt.pct ? `${Math.round(v * 100)}%` : String(v));
+    const panel = document.createElement('div'); panel.className = 'rp-panel';
+    const h = document.createElement('p'); h.className = 'rp-panel-title'; h.textContent = mt.name;
+    const box = document.createElement('div'); box.style.position = 'relative';
+    panel.append(h, box); host.append(panel);
+    const W = Math.max(120, box.clientWidth || panel.clientWidth - 24), H = 120, m = { t: 22, b: 22 };
+    const vals = [['Riviera', mt.rp, 'var(--c1)'], ['Opponent', mt.opp, 'var(--c2)']];
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', `${mt.name}: Riviera Prep ${f(mt.rp)}, Schoolhouse Prep ${f(mt.opp)}`);
+    const x = d3.scaleBand().domain(vals.map((v) => v[0])).range([4, W - 4]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, mt.pct ? 1 : Math.max(mt.rp, mt.opp) * 1.15]).range([H - m.b, m.t]);
+    const tip = tooltip(box);
+    vals.forEach(([lab, v, col]) => {
+      svg.append('rect').attr('x', x(lab)).attr('width', x.bandwidth()).attr('y', y(v)).attr('height', Math.max(1, y(0) - y(v))).attr('rx', 2).style('fill', col)
+        .on('pointermove', (e) => tip.show(e, `${mt.name}, ${lab === 'Riviera' ? 'Riviera Prep' : 'Schoolhouse Prep'}`, f(v))).on('pointerleave', () => tip.hide());
+      svg.append('text').attr('class', 'rp-val').attr('text-anchor', 'middle').attr('x', x(lab) + x.bandwidth() / 2).attr('y', y(v) - 5).style('font-weight', '600').text(f(v));
+      svg.append('text').attr('class', 'rp-axis-label').attr('text-anchor', 'middle').attr('x', x(lab) + x.bandwidth() / 2).attr('y', H - 6).text(lab === 'Riviera' ? 'Riviera' : 'Opp.');
+    });
+    svg.append('line').attr('x1', 4).attr('x2', W - 4).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--axis)');
+  });
+}
+
 function drawPaint26() {
   const el = document.getElementById('pt-chart'); el.replaceChildren();
   const W = Math.max(280, el.clientWidth), H = 240, m = { t: 30, r: 8, b: 46, l: 8 };
@@ -555,7 +596,7 @@ function drawPaint26() {
   svg.append('line').attr('x1', m.l).attr('x2', x.range()[1]).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--axis)');
 }
 
-function drawAll() { drawPaint26(); drawBattle(); drawMargin(); drawWinLoss(); drawAssists(); drawThrees(); drawMadeAttempted(); drawPlayoffMulti(); drawPlayoffMargins(); }
+function drawAll() { drawNov30(); drawPaint26(); drawBattle(); drawMargin(); drawWinLoss(); drawAssists(); drawThrees(); drawMadeAttempted(); drawPlayoffMulti(); drawPlayoffMargins(); }
 drawAll();
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawAll, 150); });
 </script>
